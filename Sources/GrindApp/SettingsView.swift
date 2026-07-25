@@ -9,6 +9,7 @@ struct SettingsView: View {
     @AppStorage("theme") private var theme = "system"
     @AppStorage("heatmapWeeks") private var heatmapWeeks = 26
     @AppStorage("heatmapTint") private var heatmapTint = "green"
+    @AppStorage("heatmapStyle") private var heatmapStyle = "grind"
     @AppStorage("showStreakInMenuBar") private var showStreak = false
     @AppStorage("nudgeHour") private var nudgeHour = 20
     @AppStorage("includePremium") private var includePremium = false
@@ -70,6 +71,10 @@ struct SettingsView: View {
                 Text("Light").tag("light")
                 Text("Dark").tag("dark")
             }
+            Picker("Heatmap style", selection: $heatmapStyle) {
+                Text("Grind (adaptive)").tag("grind")
+                Text("LeetCode").tag("leetcode")
+            }
             Picker("Heatmap range", selection: $heatmapWeeks) {
                 Text("13 weeks").tag(13)
                 Text("26 weeks").tag(26)
@@ -81,6 +86,7 @@ struct SettingsView: View {
                 Text("Mono").tag("mono")
                 Text("Accent").tag("accent")
             }
+            .disabled(heatmapStyle == "leetcode")
             Toggle("Show streak number in menu bar", isOn: $showStreak)
             Toggle("Launch at login", isOn: $launchAtLogin)
                 .onChange(of: launchAtLogin) { _, enabled in

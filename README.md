@@ -162,6 +162,14 @@ real account.</sub>
 <sub>**Settings** — Account · Appearance · Alerts · Advanced (theme, heatmap range/color,
 launch-at-login, notifications, session cookie, reset cache).</sub>
 
+<br/><br/>
+
+<img src="docs/screenshots/popover-leetcode.png" width="300" alt="Grind popover — LeetCode heatmap style"/>
+
+<sub>**LeetCode heatmap style** (Settings → Appearance → Heatmap style) — pixel-for-pixel
+LeetCode cells: fixed count-based green levels, standard cell size + gaps, and a horizontal
+slider across the full year.</sub>
+
 </div>
 
 > Widgets (`systemSmall` / `systemMedium` / `systemLarge`) read the same shared cache — add them

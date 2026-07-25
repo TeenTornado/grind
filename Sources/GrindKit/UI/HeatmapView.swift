@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// How the heatmap colors its cells.
+public enum HeatmapStyle: String, Sendable, CaseIterable {
+    /// Quantile buckets over the visible window, tinted to the chosen color.
+    case grind
+    /// LeetCode's fixed-level green palette — matches leetcode.com exactly.
+    case leetcode
+}
+
 /// GitHub-style contribution heatmap, drawn with a hand-rolled `Canvas` (§2).
 /// The grid math lives in `HeatmapBuilder` (pure + tested); this view only
 /// paints it, colors by quantile bucket, and handles hover/accessibility.
@@ -9,6 +17,7 @@ public struct HeatmapView: View {
     private let cell: CGFloat
     private let spacing: CGFloat
     private let tint: Color
+    private let style: HeatmapStyle
 
     @State private var hovered: HeatmapCell?
 
@@ -16,12 +25,14 @@ public struct HeatmapView: View {
         model: HeatmapModel,
         cell: CGFloat = 11,
         spacing: CGFloat = 3,
-        tint: Color = .green
+        tint: Color = .green,
+        style: HeatmapStyle = .grind
     ) {
         self.model = model
         self.cell = cell
         self.spacing = spacing
         self.tint = tint
+        self.style = style
         let counts = model.columns.flatMap { $0.cells.map(\.count) }
         thresholds = HeatmapPalette.thresholds(for: counts)
     }
@@ -33,11 +44,12 @@ public struct HeatmapView: View {
         model: HeatmapModel,
         fittingWidth: CGFloat,
         spacing: CGFloat = 2,
-        tint: Color = .green
+        tint: Color = .green,
+        style: HeatmapStyle = .grind
     ) {
         let columns = max(1, model.columns.count)
         let cell = max(3, (fittingWidth - spacing * CGFloat(columns - 1)) / CGFloat(columns))
-        self.init(model: model, cell: cell, spacing: spacing, tint: tint)
+        self.init(model: model, cell: cell, spacing: spacing, tint: tint, style: style)
     }
 
     private var step: CGFloat { cell + spacing }
@@ -113,15 +125,29 @@ public struct HeatmapView: View {
 
     private func color(for cell: HeatmapCell) -> Color {
         if cell.isFuture { return .clear }
-        let bucket = HeatmapPalette.bucket(cell.count, thresholds: thresholds)
-        switch bucket {
-        case 0: return Color.secondary.opacity(0.12)
-        case 1: return tint.opacity(0.30)
-        case 2: return tint.opacity(0.50)
-        case 3: return tint.opacity(0.75)
-        default: return tint
+        switch style {
+        case .leetcode:
+            return Self.leetcodePalette[HeatmapPalette.leetcodeLevel(cell.count)]
+        case .grind:
+            let bucket = HeatmapPalette.bucket(cell.count, thresholds: thresholds)
+            switch bucket {
+            case 0: return Color.secondary.opacity(0.12)
+            case 1: return tint.opacity(0.30)
+            case 2: return tint.opacity(0.50)
+            case 3: return tint.opacity(0.75)
+            default: return tint
+            }
         }
     }
+
+    /// LeetCode's dark-mode green ramp: empty gray → bright lime (levels 0…4).
+    private static let leetcodePalette: [Color] = [
+        Color(red: 0.19, green: 0.19, blue: 0.20),  // 0 empty
+        Color(red: 0.20, green: 0.42, blue: 0.28),  // 1
+        Color(red: 0.24, green: 0.60, blue: 0.35),  // 2
+        Color(red: 0.33, green: 0.78, blue: 0.45),  // 3
+        Color(red: 0.44, green: 0.92, blue: 0.55),  // 4 hottest
+    ]
 
     private func cellAt(_ point: CGPoint) -> HeatmapCell? {
         let col = Int(point.x / step)

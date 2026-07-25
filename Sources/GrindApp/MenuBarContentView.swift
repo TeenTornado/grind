@@ -9,6 +9,8 @@ struct MenuBarContentView: View {
     @AppStorage("username") private var username = ""
     @AppStorage("theme") private var theme = "system"
     @AppStorage("heatmapTint") private var heatmapTint = "green"
+    @AppStorage("heatmapStyle") private var heatmapStyle = "grind"
+    @AppStorage("heatmapWeeks") private var heatmapWeeks = 26
 
     @Environment(\.openSettings) private var openSettings
 
@@ -86,10 +88,23 @@ struct MenuBarContentView: View {
 
             if let heatmap = store.heatmap {
                 VStack(alignment: .leading, spacing: 6) {
-                    SectionLabel("Activity")
-                    // 340 popover − 16pt padding each side = 308pt of content.
-                    HeatmapView(model: heatmap, fittingWidth: 308, tint: tintColor)
+                    SectionLabel(heatmapStyle == "leetcode" ? "Activity · LeetCode" : "Activity")
+                    if heatmapStyle == "leetcode" {
+                        // Exact LeetCode cells (fixed size + gaps), scrollable
+                        // across the full year — starts at the most recent week.
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HeatmapView(model: heatmap, cell: 11, spacing: 3, style: .leetcode)
+                        }
+                        .defaultScrollAnchor(.trailing)
+                    } else {
+                        // 340 popover − 16pt padding each side = 308pt of content.
+                        HeatmapView(model: heatmap, fittingWidth: 308, tint: tintColor)
+                    }
                 }
+                // Rebuild the grid when the style/range changes (LeetCode style
+                // switches to a full-year model).
+                .onChange(of: heatmapStyle) { Task { await store.refresh() } }
+                .onChange(of: heatmapWeeks) { Task { await store.refresh() } }
             }
 
             if store.contestRanking != nil || store.nextContest != nil {

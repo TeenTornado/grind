@@ -190,4 +190,16 @@ struct HeatmapTests {
         #expect(buckets.count >= 3)
         #expect(HeatmapPalette.bucket(50, thresholds: t) == 4)
     }
+
+    // MARK: LeetCode style — fixed absolute buckets (not quantile).
+
+    @Test func leetcodeLevelsAreFixedByCount() {
+        #expect(HeatmapPalette.leetcodeLevel(0) == 0)
+        #expect(HeatmapPalette.leetcodeLevel(1) == 1)
+        #expect(HeatmapPalette.leetcodeLevel(2) == 1)
+        #expect(HeatmapPalette.leetcodeLevel(3) == 2)
+        #expect(HeatmapPalette.leetcodeLevel(5) == 2)
+        #expect(HeatmapPalette.leetcodeLevel(8) == 3)
+        #expect(HeatmapPalette.leetcodeLevel(25) == 4)
+    }
 }

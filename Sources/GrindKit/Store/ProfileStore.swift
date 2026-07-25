@@ -150,8 +150,13 @@ public final class ProfileStore {
             totals = profileData.allQuestionsCount
             daily = dailyData.activeDailyCodingChallengeQuestion
             streak = engine.state(from: merged)
+            // LeetCode style always shows a full year (scrollable); Grind style
+            // honours the configured range.
+            let leetcodeStyle = UserDefaults.standard.string(forKey: "heatmapStyle") == "leetcode"
             let weeksSetting = UserDefaults.standard.integer(forKey: "heatmapWeeks")
-            let weeks = [13, 26, 52].contains(weeksSetting) ? weeksSetting : heatmapWeeks
+            let weeks = leetcodeStyle
+                ? 53
+                : ([13, 26, 52].contains(weeksSetting) ? weeksSetting : heatmapWeeks)
             heatmap = HeatmapBuilder.build(
                 submissionMap: merged, weeks: weeks, today: .now, calendar: calendar
             )

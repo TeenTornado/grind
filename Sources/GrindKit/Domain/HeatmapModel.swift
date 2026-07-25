@@ -152,4 +152,17 @@ public enum HeatmapPalette {
         if count <= thresholds[2] { return 3 }
         return 4
     }
+
+    /// LeetCode-style **fixed** intensity levels (0…4) by absolute submission
+    /// count, so the heatmap matches what leetcode.com shows rather than adapting
+    /// to the visible window. Used by the "LeetCode" heatmap style.
+    public static func leetcodeLevel(_ count: Int) -> Int {
+        switch count {
+        case ..<1: 0
+        case 1 ... 2: 1
+        case 3 ... 5: 2
+        case 6 ... 9: 3
+        default: 4
+        }
+    }
 }
