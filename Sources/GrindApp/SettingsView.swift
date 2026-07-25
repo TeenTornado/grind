@@ -72,7 +72,7 @@ struct SettingsView: View {
                 Text("Dark").tag("dark")
             }
             Picker("Heatmap style", selection: $heatmapStyle) {
-                Text("Grind (adaptive)").tag("grind")
+                Text("GitHub").tag("grind")
                 Text("LeetCode").tag("leetcode")
             }
             Picker("Heatmap range", selection: $heatmapWeeks) {
