@@ -1,0 +1,21 @@
+# swiftlint config — run via `make lint`.
+excluded:
+  - Grind.xcodeproj
+  - build
+  - DerivedData
+
+opt_in_rules:
+  - force_unwrapping        # §12: no force unwraps outside tests
+  - empty_count
+  - closure_spacing
+
+# Tests may force-unwrap fixtures.
+force_unwrapping:
+  severity: error
+
+line_length:
+  warning: 100
+  error: 140
+
+identifier_name:
+  min_length: 2

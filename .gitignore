@@ -1,0 +1,19 @@
+# XcodeGen output — generated, never committed.
+Grind.xcodeproj/
+
+# Build
+build/
+DerivedData/
+*.xcresult
+
+# macOS
+.DS_Store
+
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# Secrets — never commit session cookies or signing material.
+*.p12
+*.mobileprovision
+Secrets.xcconfig

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  BUILD entitlements — deliberately WITHOUT app-groups so `xcodebuild` doesn't
+  demand a provisioning profile on a team-less machine. The App Group is
+  injected at sign time from Grind.groups.entitlements by `make sign-groups`
+  (works under ad-hoc signing on macOS). With a real DEVELOPMENT_TEAM you can
+  point CODE_SIGN_ENTITLEMENTS straight at the .groups file and drop the step.
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<key>com.apple.security.network.client</key>
+	<true/>
+</dict>
+</plist>

@@ -1,0 +1,114 @@
+# XcodeGen manifest — the single source of truth for the Xcode project.
+# NEVER hand-edit Grind.xcodeproj/project.pbxproj. Change targets here, then `make gen`.
+name: Grind
+
+options:
+  bundleIdPrefix: com.grind
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    # Local dev: ad-hoc sign so the app builds/runs without a paid team.
+    # App Groups + hardened runtime + notarization are wired at M4/ship time.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGNING_ALLOWED: "YES"
+
+targets:
+  # ── Shared framework: models, networking, domain logic, shared UI ──────────
+  GrindKit:
+    type: framework
+    platform: macOS
+    sources:
+      - Sources/GrindKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grind.GrindKit
+        SKIP_INSTALL: "NO"
+        GENERATE_INFOPLIST_FILE: "YES"
+        LD_RUNPATH_SEARCH_PATHS: "@loader_path/Frameworks @executable_path/Frameworks"
+
+  # ── The menu bar app (LSUIElement, no dock icon) ───────────────────────────
+  GrindApp:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/GrindApp
+    dependencies:
+      - target: GrindKit
+        embed: true
+      - target: GrindWidget
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Grind
+        PRODUCT_BUNDLE_IDENTIFIER: com.grind.app
+        INFOPLIST_FILE: Sources/GrindApp/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/GrindApp/Grind.entitlements
+
+  # ── WidgetKit extension (scaffold at M0; wired to GrindKit + cache at M4) ───
+  GrindWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Sources/GrindWidget
+    dependencies:
+      # Link (don't embed) GrindKit — the app embeds it once in Contents/Frameworks;
+      # the appex finds it there via the runpath below.
+      - target: GrindKit
+        embed: false
+    settings:
+      base:
+        PRODUCT_NAME: GrindWidget
+        PRODUCT_BUNDLE_IDENTIFIER: com.grind.app.widget
+        INFOPLIST_FILE: Sources/GrindWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Sources/GrindWidget/GrindWidget.entitlements
+        # appex binary → Grind.app/Contents/PlugIns/GrindWidget.appex/Contents/MacOS
+        # framework    → Grind.app/Contents/Frameworks
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../../../../Frameworks @loader_path/../../../../Frameworks"
+
+  # ── Unit tests for GrindKit (pure, no network) ─────────────────────────────
+  GrindKitTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - Tests/GrindKitTests
+      - path: Tests/Fixtures
+        buildPhase: resources
+    dependencies:
+      - target: GrindKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.grind.GrindKitTests
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  # Build/run the whole app (embeds GrindKit + GrindWidget).
+  Grind:
+    build:
+      targets:
+        GrindApp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+  # Test the framework in isolation — this is what `make test` runs.
+  GrindKit:
+    build:
+      targets:
+        GrindKit: all
+        GrindKitTests: [test]
+    test:
+      config: Debug
+      targets:
+        - GrindKitTests
