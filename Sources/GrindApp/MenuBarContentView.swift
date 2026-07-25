@@ -89,11 +89,11 @@ struct MenuBarContentView: View {
             if let heatmap = store.heatmap {
                 VStack(alignment: .leading, spacing: 6) {
                     SectionLabel(heatmapStyle == "leetcode" ? "Activity · LeetCode" : "Activity")
-                    if heatmapStyle == "leetcode" {
-                        // Exact LeetCode cells (fixed size + gaps), scrollable
-                        // across the full year — starts at the most recent week.
+                    if heatmapStyle == "leetcode", let months = store.leetcodeMonths {
+                        // Exact leetcode.com layout: month blocks with gaps,
+                        // scrollable across the year, anchored to the latest month.
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HeatmapView(model: heatmap, cell: 11, spacing: 3, style: .leetcode)
+                            LeetCodeHeatmapView(months: months)
                         }
                         .defaultScrollAnchor(.trailing)
                     } else {

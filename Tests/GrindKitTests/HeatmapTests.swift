@@ -202,4 +202,44 @@ struct HeatmapTests {
         #expect(HeatmapPalette.leetcodeLevel(8) == 3)
         #expect(HeatmapPalette.leetcodeLevel(25) == 4)
     }
+
+    // MARK: LeetCode month-block layout.
+
+    @Test func monthBlocksAreSelfContainedPerMonth() {
+        let cal = calendar(tz: "UTC", firstWeekday: 1) // Sunday-first like LeetCode
+        let today = date(cal, 2024, 3, 15)
+        let blocks = HeatmapBuilder.monthBlocks(
+            submissionMap: [:], monthsBack: 12, today: today, calendar: cal
+        )
+        #expect(blocks.count == 12)
+        // Every column is exactly 7 rows.
+        #expect(blocks.allSatisfy { $0.columns.allSatisfy { $0.count == 7 } })
+
+        // The final block is the current month (March 2024).
+        let march = try! #require(blocks.last)
+        #expect(march.month == 3 && march.year == 2024)
+
+        // Feb 2024 block has exactly 29 real (non-padding) day cells.
+        let feb = try! #require(blocks.first { $0.month == 2 && $0.year == 2024 })
+        let realDays = feb.columns.flatMap { $0 }.filter { !$0.isPadding }
+        #expect(realDays.count == 29)
+
+        // Feb 1 2024 is a Thursday → weekday index 4 (Sun=0). First column's rows
+        // 0…3 are padding, row 4 is the 1st.
+        #expect(feb.columns[0][0].isPadding)
+        #expect(feb.columns[0][3].isPadding)
+        #expect(!feb.columns[0][4].isPadding)
+    }
+
+    @Test func monthBlocksLeaveFutureDaysBlank() {
+        let cal = calendar(tz: "UTC", firstWeekday: 1)
+        let today = date(cal, 2024, 3, 10)
+        let blocks = HeatmapBuilder.monthBlocks(
+            submissionMap: [:], monthsBack: 1, today: today, calendar: cal
+        )
+        let march = try! #require(blocks.last)
+        let realDays = march.columns.flatMap { $0 }.filter { !$0.isPadding }
+        // Only Mar 1…10 are real; 11…31 are future → blank.
+        #expect(realDays.count == 10)
+    }
 }

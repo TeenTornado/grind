@@ -128,6 +128,86 @@ public enum HeatmapBuilder {
     }
 }
 
+// MARK: - LeetCode-style month blocks
+
+/// One cell inside a month block. `date == nil` means padding (a slot before
+/// the 1st, after the last day, or in the future) and is not drawn.
+public struct HeatmapMonthCell: Sendable, Equatable {
+    public let date: Date?
+    public let count: Int
+    public var isPadding: Bool { date == nil }
+
+    public init(date: Date?, count: Int) {
+        self.date = date
+        self.count = count
+    }
+}
+
+/// A single month rendered as its own 7-row grid (LeetCode style): the 1st is
+/// placed at its weekday row, leading/trailing partial weeks are padded blank,
+/// and months are drawn side by side with a gap between them.
+public struct HeatmapMonth: Sendable, Equatable {
+    public let label: String
+    public let year: Int
+    public let month: Int
+    /// Columns of exactly 7 cells each (row 0 = the calendar's `firstWeekday`).
+    public let columns: [[HeatmapMonthCell]]
+}
+
+public extension HeatmapBuilder {
+    /// Build the last `monthsBack` months as independent blocks — this is the
+    /// exact layout leetcode.com uses (each month full, gap, next month).
+    static func monthBlocks(
+        submissionMap: [Int: Int],
+        monthsBack: Int = 12,
+        today: Date,
+        calendar: Calendar
+    ) -> [HeatmapMonth] {
+        let todayStart = calendar.startOfDay(for: today)
+        var result: [HeatmapMonth] = []
+
+        for offset in stride(from: monthsBack - 1, through: 0, by: -1) {
+            guard let anchor = calendar.date(byAdding: .month, value: -offset, to: todayStart),
+                  let firstOfMonth = calendar.date(
+                      from: calendar.dateComponents([.year, .month], from: anchor)
+                  ),
+                  let dayRange = calendar.range(of: .day, in: .month, for: firstOfMonth)
+            else { continue }
+
+            let comps = calendar.dateComponents([.year, .month], from: firstOfMonth)
+            guard let year = comps.year, let month = comps.month else { continue }
+
+            let weekday = calendar.component(.weekday, from: firstOfMonth)
+            let leadingBlanks = (weekday - calendar.firstWeekday + 7) % 7
+            let daysInMonth = dayRange.count
+            let columnCount = (leadingBlanks + daysInMonth + 6) / 7
+
+            let blank = HeatmapMonthCell(date: nil, count: 0)
+            var columns = Array(
+                repeating: Array(repeating: blank, count: 7), count: columnCount
+            )
+
+            for day in 1 ... daysInMonth {
+                let slot = leadingBlanks + (day - 1)
+                let col = slot / 7
+                let row = slot % 7
+                guard let date = calendar.date(
+                    from: DateComponents(year: year, month: month, day: day)
+                ) else { continue }
+                // Future days stay blank (leetcode.com leaves them empty).
+                if calendar.startOfDay(for: date) > todayStart { continue }
+                let key = utcMidnightKey(year: year, month: month, day: day)
+                columns[col][row] = HeatmapMonthCell(date: date, count: submissionMap[key] ?? 0)
+            }
+
+            result.append(HeatmapMonth(
+                label: monthAbbrev(month), year: year, month: month, columns: columns
+            ))
+        }
+        return result
+    }
+}
+
 /// Quantile-based color bucketing (§6): thresholds come from the *nonzero*
 /// counts in the visible window, so both a 5-a-day and a 50-a-day user get a
 /// readable gradient rather than everything slamming into the top bucket.

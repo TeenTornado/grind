@@ -127,7 +127,7 @@ public struct HeatmapView: View {
         if cell.isFuture { return .clear }
         switch style {
         case .leetcode:
-            return Self.leetcodePalette[HeatmapPalette.leetcodeLevel(cell.count)]
+            return LeetCodeColors.color(cell.count)
         case .grind:
             let bucket = HeatmapPalette.bucket(cell.count, thresholds: thresholds)
             switch bucket {
@@ -140,14 +140,6 @@ public struct HeatmapView: View {
         }
     }
 
-    /// LeetCode's dark-mode green ramp: empty gray → bright lime (levels 0…4).
-    private static let leetcodePalette: [Color] = [
-        Color(red: 0.19, green: 0.19, blue: 0.20),  // 0 empty
-        Color(red: 0.20, green: 0.42, blue: 0.28),  // 1
-        Color(red: 0.24, green: 0.60, blue: 0.35),  // 2
-        Color(red: 0.33, green: 0.78, blue: 0.45),  // 3
-        Color(red: 0.44, green: 0.92, blue: 0.55),  // 4 hottest
-    ]
 
     private func cellAt(_ point: CGPoint) -> HeatmapCell? {
         let col = Int(point.x / step)
@@ -168,4 +160,84 @@ public struct HeatmapView: View {
         f.dateFormat = "d MMMM"
         return f
     }()
+}
+
+/// LeetCode's dark-mode green ramp: empty gray → bright lime (levels 0…4).
+enum LeetCodeColors {
+    static let palette: [Color] = [
+        Color(red: 0.19, green: 0.19, blue: 0.20), // 0 empty
+        Color(red: 0.20, green: 0.42, blue: 0.28), // 1
+        Color(red: 0.24, green: 0.60, blue: 0.35), // 2
+        Color(red: 0.33, green: 0.78, blue: 0.45), // 3
+        Color(red: 0.44, green: 0.92, blue: 0.55), // 4 hottest
+    ]
+
+    static func color(_ count: Int) -> Color {
+        palette[HeatmapPalette.leetcodeLevel(count)]
+    }
+}
+
+/// The exact leetcode.com heatmap: each month is its own 7-row block, with the
+/// 1st placed at its weekday, blank padding for partial weeks, and a visible gap
+/// between months. Fixed cell size (a "slider" via a horizontal ScrollView).
+public struct LeetCodeHeatmapView: View {
+    private let months: [HeatmapMonth]
+    private let cell: CGFloat
+    private let spacing: CGFloat
+    private let monthGap: CGFloat
+
+    public init(
+        months: [HeatmapMonth],
+        cell: CGFloat = 11,
+        spacing: CGFloat = 3,
+        monthGap: CGFloat = 12
+    ) {
+        self.months = months
+        self.cell = cell
+        self.spacing = spacing
+        self.monthGap = monthGap
+    }
+
+    private var step: CGFloat { cell + spacing }
+    private var gridHeight: CGFloat { 7 * step - spacing }
+    private let labelStrip: CGFloat = 16
+
+    private func monthWidth(_ month: HeatmapMonth) -> CGFloat {
+        max(0, CGFloat(month.columns.count) * step - spacing)
+    }
+
+    private var totalWidth: CGFloat {
+        guard !months.isEmpty else { return 0 }
+        return months.reduce(0) { $0 + monthWidth($1) + monthGap } - monthGap
+    }
+
+    public var body: some View {
+        Canvas { context, _ in
+            var x: CGFloat = 0
+            for month in months {
+                for (columnIndex, column) in month.columns.enumerated() {
+                    for (rowIndex, dayCell) in column.enumerated() where !dayCell.isPadding {
+                        let rect = CGRect(
+                            x: x + CGFloat(columnIndex) * step,
+                            y: CGFloat(rowIndex) * step,
+                            width: cell, height: cell
+                        )
+                        context.fill(
+                            Path(roundedRect: rect, cornerRadius: 2),
+                            with: .color(LeetCodeColors.color(dayCell.count))
+                        )
+                    }
+                }
+                let width = monthWidth(month)
+                context.draw(
+                    Text(month.label).font(.system(size: 9)).foregroundStyle(.secondary),
+                    at: CGPoint(x: x + width / 2, y: gridHeight + labelStrip / 2),
+                    anchor: .center
+                )
+                x += width + monthGap
+            }
+        }
+        .frame(width: max(0, totalWidth), height: gridHeight + labelStrip)
+        .accessibilityLabel("LeetCode-style submission heatmap, \(months.count) months")
+    }
 }

@@ -166,9 +166,9 @@ launch-at-login, notifications, session cookie, reset cache).</sub>
 
 <img src="docs/screenshots/popover-leetcode.png" width="300" alt="Grind popover — LeetCode heatmap style"/>
 
-<sub>**LeetCode heatmap style** (Settings → Appearance → Heatmap style) — pixel-for-pixel
-LeetCode cells: fixed count-based green levels, standard cell size + gaps, and a horizontal
-slider across the full year.</sub>
+<sub>**LeetCode heatmap style** (Settings → Appearance → Heatmap style) — the exact leetcode.com
+layout: each month is its own block (the 1st placed at its weekday, partial weeks padded, a gap
+between months), fixed count-based green levels, and a horizontal slider across the year.</sub>
 
 </div>
 

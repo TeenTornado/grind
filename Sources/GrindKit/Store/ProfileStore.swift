@@ -27,6 +27,7 @@ public final class ProfileStore {
     public private(set) var daily: DailyChallenge?
     public private(set) var solvedDailyToday = false
     public private(set) var heatmap: HeatmapModel?
+    public private(set) var leetcodeMonths: [HeatmapMonth]?
     public private(set) var lastRefreshed: Date?
 
     // M5 — weak tags + recommendation
@@ -92,6 +93,7 @@ public final class ProfileStore {
         // Invalidate the previous user's data.
         matchedUser = nil
         heatmap = nil
+        leetcodeMonths = nil
         daily = nil
         weakTags = []
         recommendation = nil
@@ -150,16 +152,22 @@ public final class ProfileStore {
             totals = profileData.allQuestionsCount
             daily = dailyData.activeDailyCodingChallengeQuestion
             streak = engine.state(from: merged)
-            // LeetCode style always shows a full year (scrollable); Grind style
-            // honours the configured range.
-            let leetcodeStyle = UserDefaults.standard.string(forKey: "heatmapStyle") == "leetcode"
             let weeksSetting = UserDefaults.standard.integer(forKey: "heatmapWeeks")
-            let weeks = leetcodeStyle
-                ? 53
-                : ([13, 26, 52].contains(weeksSetting) ? weeksSetting : heatmapWeeks)
+            let weeks = [13, 26, 52].contains(weeksSetting) ? weeksSetting : heatmapWeeks
             heatmap = HeatmapBuilder.build(
                 submissionMap: merged, weeks: weeks, today: .now, calendar: calendar
             )
+            // LeetCode style: month-block layout over the past year (Sunday-first,
+            // like leetcode.com). Built only when that style is selected.
+            if UserDefaults.standard.string(forKey: "heatmapStyle") == "leetcode" {
+                var sundayFirst = calendar
+                sundayFirst.firstWeekday = 1
+                leetcodeMonths = HeatmapBuilder.monthBlocks(
+                    submissionMap: merged, monthsBack: 12, today: .now, calendar: sundayFirst
+                )
+            } else {
+                leetcodeMonths = nil
+            }
             solvedDailyToday = Self.didSolveDaily(
                 dailyData.activeDailyCodingChallengeQuestion,
                 in: recent.recentAcSubmissionList,
