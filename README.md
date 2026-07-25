@@ -19,6 +19,10 @@ questions that actually change behaviour:
 ![Status](https://img.shields.io/badge/milestone-M7%20complete-2EA043)
 ![Tests](https://img.shields.io/badge/tests-59%20passing-2EA043)
 
+<br/>
+
+<img src="docs/screenshots/popover.png" width="300" alt="Grind menu bar popover"/>
+
 </div>
 
 ---
@@ -143,17 +147,25 @@ Run `make help` to see every target.
 
 ## Screenshots
 
-> [!NOTE]
-> Real captures land here after the first build on a machine with Xcode installed — this repo
-> deliberately ships **no mockups or stand-in art**. Placeholders below map to the surfaces in
-> [`SPEC.md` §5](SPEC.md); to capture them: `make run`, then ⇧⌘4 for the menu bar popover and
-> the desktop widgets.
+<div align="center">
 
-| Surface | Status |
-|---|---|
-| Menu bar popover (streak · rings · daily · Next-up · weak tags · heatmap · contest) | ✅ built — ready to capture |
-| `systemSmall` / `systemMedium` / `systemLarge` widgets | ✅ built — ready to capture |
-| Settings (Account · Appearance · Alerts · Advanced) | ✅ built — ready to capture |
+<img src="docs/screenshots/popover.png" width="330" alt="Grind menu bar popover"/>
+
+<sub>**The menu bar popover** — streak header, solved rings, today's daily, a tag-targeted
+Next-up recommendation, weak tags, a 26-week heatmap, and the contest rating ETA. Live data,
+real account.</sub>
+
+<br/><br/>
+
+<img src="docs/screenshots/settings.png" width="460" alt="Grind Settings — Appearance"/>
+
+<sub>**Settings** — Account · Appearance · Alerts · Advanced (theme, heatmap range/color,
+launch-at-login, notifications, session cookie, reset cache).</sub>
+
+</div>
+
+> Widgets (`systemSmall` / `systemMedium` / `systemLarge`) read the same shared cache — add them
+> via right-click desktop → **Edit Widgets** → search "Grind".
 
 ---
 
